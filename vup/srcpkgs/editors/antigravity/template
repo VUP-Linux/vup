@@ -1,6 +1,6 @@
 # Template file for 'antigravity'
 pkgname=antigravity
-version=2.37.0
+version=2.38.0
 revision=1
 archs="x86_64 aarch64"
 create_wrksrc=yes
@@ -44,18 +44,18 @@ nopie=yes
 nostrip=yes
 noshlibprovides=yes
 
-_build=6712985268387840
+_build=4725664708952064
 _baseurl="https://storage.googleapis.com/antigravity-public/antigravity-hub/${version}-${_build}"
 
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
 		distfiles="${_baseurl}/linux-x64/Antigravity.tar.gz>${pkgname}-${version}-x64.tar.gz"
-		checksum=a415d936e682172e9309bac93617ff5c885803cc8aef187bb82ce27b1e049ab9
+		checksum=7e4ab69b1e5074faf438ec66916bc5a1ece3405447fe1d3815b20ebdee4fe07b
 		_app_dir="Antigravity-x64"
 		;;
 	aarch64)
 		distfiles="${_baseurl}/linux-arm/Antigravity.tar.gz>${pkgname}-${version}-arm64.tar.gz"
-		checksum=07bd5466f62cb85345091ad085c60395497b2160ec849d9b185b877e3ed58e90
+		checksum=d6e194b8dd237903f44f5721219359d5ab5ef5576779c6dd903869aa7d9ba9f6
 		_app_dir="Antigravity-arm64"
 		;;
 esac
