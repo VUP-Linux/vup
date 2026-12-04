@@ -1,6 +1,6 @@
 # Template file for 'visual-studio-code'
 pkgname=visual-studio-code
-version=1.148.0
+version=1.149.0
 revision=1
 archs="x86_64 aarch64 armv7l"
 depends="
@@ -80,17 +80,17 @@ skip_extraction="code.desktop.in code-url-handler.desktop.in code-workspace.xml.
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
 		distfiles+=" https://update.code.visualstudio.com/${version}/linux-x64/stable>code_x64_${version}.tar.gz"
-		checksum+=" 7acdaf01a1d7a27c55828156ec3fdbe75b8e0809070fecd10de022c4982a0f16"
+		checksum+=" f1ded37104f5e121d475256593bf47de8863ad404237e8c7110d8edf54e19d46"
 		_app_dir="VSCode-linux-x64"
 		;;
 	aarch64)
 		distfiles+=" https://update.code.visualstudio.com/${version}/linux-arm64/stable>code_arm64_${version}.tar.gz"
-		checksum+=" fb3dddbe4eae3561c50c8ac13b5e99b85815b8a3e53c7212d1c8c116d0e4e97e"
+		checksum+=" 0cf3edaa10f767a8454aef1edfb0c0c739ef5394da470210a71dff8d02fb210a"
 		_app_dir="VSCode-linux-arm64"
 		;;
 	armv7l)
 		distfiles+=" https://update.code.visualstudio.com/${version}/linux-armhf/stable>code_armhf_${version}.tar.gz"
-		checksum+=" 1a46c242a4ff1d8e852c4aa28af547b4829a3bf14c5c445cd00caa9edcdc513f"
+		checksum+=" 85a3b0545be5e2a7189a1dfba1e3b8ede90e7de97107794bec946fb0a9113232"
 		_app_dir="VSCode-linux-armhf"
 		;;
 esac
