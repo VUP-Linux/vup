@@ -1,6 +1,6 @@
 # Template file for 'helium'
 pkgname=helium
-version=0.22.6.1
+version=0.22.7.1
 revision=1
 archs="x86_64 aarch64"
 depends="
@@ -41,11 +41,11 @@ _baseurl="https://github.com/imputnet/helium-linux/releases/download/${version}"
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
 		_arch_suffix=x86_64
-		checksum=5a482e3c832389a4023b767d98d6711779aa5695fb3960148864a87205cc33b6
+		checksum=793ccefe1c1890230adcd8da7f7b2dc993ebb3ad60cd175921cdc5778207dccd
 		;;
 	aarch64)
 		_arch_suffix=arm64
-		checksum=a0469e8703468537935c6c6cfd167c141347af2b57a7cc5bc6ddc6fbda16ce09
+		checksum=058c62cdef4a96c46b6d7dec2594ce834d79ca4f966a0c61d8bb72736d26b0cb
 		;;
 esac
 
