@@ -1,6 +1,6 @@
 # Template file for 'antigravity-ide'
 pkgname=antigravity-ide
-version=2.9.0
+version=2.10.0
 revision=1
 archs="x86_64 aarch64"
 create_wrksrc=yes
@@ -44,18 +44,18 @@ nopie=yes
 nostrip=yes
 noshlibprovides=yes
 
-_build=4671306730438656
+_build=5643617398816768
 _baseurl="https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stable/${version}-${_build}"
 _app_dir="Antigravity IDE"
 
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
 		distfiles="${_baseurl}/linux-x64/Antigravity%20IDE.tar.gz>${pkgname}-${version}-x64.tar.gz"
-		checksum=f0193df2558e35ff98fafe829a5c318a1ae0957942343597eb9f97098e276b23
+		checksum=f95d60362a342e7a19186825b4dde57d5031eb9d1c820519a967ed2fc824d09d
 		;;
 	aarch64)
 		distfiles="${_baseurl}/linux-arm/Antigravity%20IDE.tar.gz>${pkgname}-${version}-arm64.tar.gz"
-		checksum=3a926e31e5bcdb46f9d0dace37d9ba48243427d48518b7ea779d6b875962de0a
+		checksum=78502e6ee178a341126d0836f0b7a1db8c1dbd61428ab80fdee56f48a06066a3
 		;;
 esac
 
