@@ -1,6 +1,6 @@
 # Template file for 'brave'
 pkgname=brave
-version=1.100.62
+version=1.101.63
 revision=1
 archs="x86_64 aarch64"
 create_wrksrc=yes
@@ -44,11 +44,11 @@ _baseurl="https://github.com/brave/brave-browser/releases/download/v${version}"
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
 		_arch_class=linux-amd64
-		checksum=8d6af65f564ab5af1570565ed0023714337dba8754ca7b19e2033b2925c04fe8
+		checksum=4c0803ed1ef38a8a15d5bf06e2cace6ef27d4eb0456968910e20266b0e6509f4
 		;;
 	aarch64)
 		_arch_class=linux-arm64
-		checksum=20b493cccd9ba62796d82abe0a59f762d6c9799d1319f91ad0dc94e762e34e5b
+		checksum=e521bd103b8e64e80bec517bdd24c904fa093b98df7e4e82f15411dee4efaf0d
 		;;
 esac
 
