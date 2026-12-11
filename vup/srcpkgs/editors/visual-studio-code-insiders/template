@@ -1,8 +1,8 @@
 # Template file for 'visual-studio-code-insiders'
 pkgname=visual-studio-code-insiders
-version=1.151.0.20261210
+version=1.151.0.20261211
 revision=1
-_commit=99e24a41a4091b3b7526dfea3b3fdca96596a074
+_commit=8210c003220377e2407ebfb7c1f0850f692cc8d0
 archs="x86_64 aarch64 armv7l"
 depends="
  alsa-lib
@@ -82,18 +82,18 @@ _dlbase="https://vscode.download.prss.microsoft.com/dbazure/download/insider/${_
 
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
-		distfiles+=" ${_dlbase}/code-insider-x64-1796837710.tar.gz"
-		checksum+=" 661c067062c5432da1c6d41b85a090a00a90588681ff98a01a7535d405273bd5"
+		distfiles+=" ${_dlbase}/code-insider-x64-1796881207.tar.gz"
+		checksum+=" 443390466b9e468d9575019202f2151e2b14a25a22be2c7b174ae800da3072f9"
 		_app_dir="VSCode-linux-x64"
 		;;
 	aarch64)
-		distfiles+=" ${_dlbase}/code-insider-arm64-1796837695.tar.gz"
-		checksum+=" 6f7282b84542f8f647c77a65b99ad86bdc4a0cc67038c42f75f4f44bd827243f"
+		distfiles+=" ${_dlbase}/code-insider-arm64-1796881197.tar.gz"
+		checksum+=" 944a23f1d3421003ba0fde4ce0c2d34fb19f8832f4583ee131605f8dc81110c0"
 		_app_dir="VSCode-linux-arm64"
 		;;
 	armv7l)
-		distfiles+=" ${_dlbase}/code-insider-armhf-1796837373.tar.gz"
-		checksum+=" aee8e1b1dc447fab7630414663cae31e90ee1d5dfd301da2b37ca607feee7730"
+		distfiles+=" ${_dlbase}/code-insider-armhf-1796881061.tar.gz"
+		checksum+=" e24f5a82ea842b052b105a81195ca99b58dbc7225efc326219b7f63dbbabf137"
 		_app_dir="VSCode-linux-armhf"
 		;;
 esac
