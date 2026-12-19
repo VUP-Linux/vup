@@ -51,9 +51,6 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.check-changes.outputs.matrix).include }}
       fail-fast: false
-    concurrency:
-      group: vup-build-${{ matrix.category }}-${{ matrix.arch }}
-      cancel-in-progress: true
     steps:
       - name: Checkout VUP
         uses: actions/checkout@v7
@@ -127,7 +124,7 @@ jobs:
         with:
           name: binpkgs-${{ matrix.category }}-${{ matrix.arch }}
           path: dist-out
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 1
 
       - name: Upload Build Logs
@@ -139,97 +136,43 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-  release:
+  wait-for-turn:
     needs: [check-changes, build]
-    if: needs.check-changes.outputs.should_run == 'true' && always() && needs.build.result == 'success'
+    if: needs.check-changes.outputs.should_run == 'true' && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-    strategy:
-      matrix:
-        include: ${{ fromJson(needs.check-changes.outputs.matrix).include }}
-      fail-fast: false
-    concurrency:
-      group: vup-release-${{ matrix.category }}-${{ matrix.arch }}
-      cancel-in-progress: false
-
+      actions: read
+      contents: read
     steps:
-      - name: Set up QEMU
-        if: matrix.arch != 'x86_64'
-        uses: docker/setup-qemu-action@v4
+      - uses: actions/checkout@v7
         with:
-          cache-image: false
+          persist-credentials: false
 
-      - name: Checkout VUP
-        uses: actions/checkout@v7
+      # A faster build can finish before an earlier merge. Wait outside the
+      # publication lock so the earlier run is free to acquire it.
+      - name: Wait for earlier Build and Release runs
+        uses: actions/github-script@v9
         with:
-          path: vup
+          retries: 3
+          script: |
+            const { waitForTurn } = require('./.github/scripts/publication.cjs');
+            await waitForTurn({ github, context, core });
 
-      - name: Prepare Workspace
-        run: mkdir -p work/dist
-
-      - name: Download Old Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          CATEGORY: ${{ matrix.category }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          cd work
-          python3 ../vup/vup/scripts/manage_release.py download || true
-
-      - name: Download New Binpkgs
-        uses: actions/download-artifact@v8
-        with:
-          name: binpkgs-${{ matrix.category }}-${{ matrix.arch }}
-          path: work/dist
-
-      - name: Index and Sign Packages
-        env:
-          ARCH: ${{ matrix.arch }}
-          XBPS_PRIVATE_KEY: ${{ secrets.XBPS_PRIVATE_KEY }}
-        run: |
-          # Map arch to docker platform
-          case "$ARCH" in
-            x86_64)  PLATFORM="linux/amd64" ;;
-            aarch64) PLATFORM="linux/arm64" ;;
-            armv7l)  PLATFORM="linux/arm/v7" ;;
-            *)       PLATFORM="linux/amd64" ;;
-          esac
-
-          if [ -n "$XBPS_PRIVATE_KEY" ]; then
-            trap 'rm -f work/privkey.pem' EXIT
-            printf '%s\n' "$XBPS_PRIVATE_KEY" > work/privkey.pem
-          fi
-
-          docker run --rm --platform "$PLATFORM" \
-            -e XBPS_ARCH="$ARCH" \
-            -v "$PWD/work/dist:/dist" \
-            -v "$PWD/vup/vup/scripts/index_release.sh:/index-release.sh:ro" \
-            ${XBPS_PRIVATE_KEY:+-v "$PWD/work/privkey.pem:/privkey.pem:ro"} \
-            ghcr.io/void-linux/void-glibc:latest sh /index-release.sh /dist ${XBPS_PRIVATE_KEY:+/privkey.pem}
-
-      - name: Clean Remote Assets
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          CATEGORY: ${{ matrix.category }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          cd work
-          python3 ../vup/vup/scripts/manage_release.py clean_remote
-
-      - name: Upload Release
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ matrix.category }}-${{ matrix.arch }}-current
-          files: work/dist/*
-          fail_on_unmatched_files: true
+  publish:
+    needs: [check-changes, wait-for-turn]
+    uses: ./.github/workflows/publish.yml
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    with:
+      matrix: ${{ needs.check-changes.outputs.matrix }}
+    secrets:
+      XBPS_PRIVATE_KEY: ${{ secrets.XBPS_PRIVATE_KEY }}
+      VUP_WEBHOOK_SECRET: ${{ secrets.VUP_WEBHOOK_SECRET }}
 
   report-status:
-    needs: [build, release]
+    needs: build
     if: always() && needs.build.result != 'skipped'
     runs-on: ubuntu-latest
     permissions:
@@ -248,57 +191,5 @@ jobs:
       - name: Generate Summary
         id: summary
         run: |
-          echo "# Build Summary" >> $GITHUB_STEP_SUMMARY
-          python3 vup/scripts/generate_summary.py reports >> $GITHUB_STEP_SUMMARY
-
-  deploy-index:
-    needs: [check-changes, release]
-    if: needs.check-changes.outputs.should_run == 'true' && always() && needs.release.result == 'success'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: vup-deploy-index
-      cancel-in-progress: false
-    steps:
-      - name: Checkout VUP
-        uses: actions/checkout@v7
-
-      - name: Generate Global Index
-        run: |
-          python3 vup/scripts/generate_index.py
-
-      - name: Upload Pages Artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: public
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
-
-  notify-web:
-    needs: deploy-index
-    if: needs.deploy-index.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Trigger vup-web sync
-        env:
-          VUP_WEBHOOK_SECRET: ${{ secrets.VUP_WEBHOOK_SECRET }}
-        run: |
-          if [ -z "$VUP_WEBHOOK_SECRET" ]; then
-            echo "VUP_WEBHOOK_SECRET not set; skipping notify."
-            exit 0
-          fi
-          # Give GH Pages CDN a moment to publish the new index.json
-          sleep 30
-          curl -fsSL --retry 5 --retry-delay 15 --max-time 600 \
-            -X POST https://voiduserpackages.org/api/sync \
-            -H "Content-Type: application/json" \
-            -H "X-Webhook-Secret: $VUP_WEBHOOK_SECRET" \
-            -d '{"action":"sync"}'
+          echo "# Build Summary" >> "$GITHUB_STEP_SUMMARY"
+          python3 vup/scripts/generate_summary.py reports >> "$GITHUB_STEP_SUMMARY"
