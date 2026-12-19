@@ -1,4 +1,5 @@
 """Verify release builds and XBPS repository indexing."""
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -8,9 +9,13 @@ import sys
 import tempfile
 import textwrap
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'vup/scripts'))
+import manage_release
+
 workflow = (ROOT / '.github/workflows/build.yml').read_text()
 block = workflow.split('      - name: Prepare Artifacts\n')[1]
 PREPARE_SCRIPT = textwrap.dedent(block.split('        run: |\n')[1].split('\n      - name:')[0])
@@ -90,6 +95,55 @@ class ReleaseBuildTests(unittest.TestCase):
         self.assertEqual(self.report('missing'), {
             'category': 'missing', 'arch': 'aarch64', 'results': [],
         })
+
+
+class ReleaseAssetTests(unittest.TestCase):
+    repo = 'VUP-Linux/vup'
+    tag = 'editors-x86_64-current'
+
+    def setUp(self):
+        tmp = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(contextlib.chdir(tmp))
+
+    def test_only_a_missing_release_can_start_empty(self):
+        for status in ('403', '404', '500'):
+            response = subprocess.CompletedProcess(['gh'], 1, json.dumps({'status': status}))
+            with self.subTest(status=status), patch('subprocess.run', return_value=response):
+                if status == '404':
+                    manage_release.download_release(self.repo, self.tag)
+                    self.assertEqual(json.loads(manage_release.SNAPSHOT.read_text()), [])
+                else:
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        manage_release.download_release(self.repo, self.tag)
+
+    def test_incomplete_download_cannot_reach_cleanup(self):
+        response = subprocess.CompletedProcess(['gh'], 0, json.dumps({
+            'assets': [{'name': 'old.xbps', 'size': 5}],
+        }))
+        with patch('subprocess.run', side_effect=[response, None]):
+            with self.assertRaisesRegex(RuntimeError, 'Incomplete release download'):
+                manage_release.download_release(self.repo, self.tag)
+        self.assertFalse(manage_release.SNAPSHOT.exists())
+
+    def test_only_superseded_files_from_this_snapshot_are_deleted(self):
+        dist = manage_release.DIST_DIR
+        dist.mkdir()
+        names = ['alpha-1.xbps', 'beta-1.xbps', 'x86_64-repodata']
+        for name in names:
+            (dist / name).write_bytes(b'old')
+        response = subprocess.CompletedProcess(['gh'], 0, json.dumps({
+            'assets': [{'name': name, 'size': 3} for name in names],
+        }))
+        with patch('subprocess.run', side_effect=[response, None]):
+            manage_release.download_release(self.repo, self.tag)
+        (dist / 'alpha-1.xbps').unlink()
+        (dist / 'alpha-2.xbps').write_bytes(b'new')
+        with patch('subprocess.run') as gh:
+            manage_release.clean_remote_assets(self.repo, self.tag)
+        gh.assert_called_once_with(
+            ['gh', 'release', 'delete-asset', self.tag, 'alpha-1.xbps', '--repo', self.repo, '--yes'],
+            check=True,
+        )
 
 
 @unittest.skipUnless(
