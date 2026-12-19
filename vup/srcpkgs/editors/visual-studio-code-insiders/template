@@ -1,9 +1,9 @@
 # Template file for 'visual-studio-code-insiders'
 pkgname=visual-studio-code-insiders
-version=1.152.0.20261216
+version=1.152.0.20261219
 revision=1
-_commit=f264d4e47f8fb017364ec6a1d0ec07d2b72f60fd
-archs="x86_64 aarch64 armv7l"
+_commit=b0f8bd86f70cc8f5d3be4ccd232147f61a5a20b9
+archs="x86_64 aarch64"
 depends="
  alsa-lib
  at-spi2-core
@@ -58,14 +58,6 @@ case "$XBPS_TARGET_MACHINE" in
 		 /opt/${pkgname}/resources/app/node_modules/@microsoft/mxc-sdk/bin/x64/lxc-exec
 		 /opt/${pkgname}/resources/app/node_modules/@microsoft/mxc-sdk/bin/x64/linux-test-proxy"
 		;;
-	armv7l)
-		skiprdeps="/opt/${pkgname}/resources/app/node_modules/@github/copilot-linuxmusl-x64/copilot
-		 /opt/${pkgname}/resources/app/node_modules/@github/copilot-linuxmusl-arm64/copilot
-		 /opt/${pkgname}/resources/app/node_modules/@microsoft/mxc-sdk/bin/arm64/lxc-exec
-		 /opt/${pkgname}/resources/app/node_modules/@microsoft/mxc-sdk/bin/arm64/linux-test-proxy
-		 /opt/${pkgname}/resources/app/node_modules/@microsoft/mxc-sdk/bin/x64/lxc-exec
-		 /opt/${pkgname}/resources/app/node_modules/@microsoft/mxc-sdk/bin/x64/linux-test-proxy"
-		;;
 esac
 
 _baseurl="https://raw.githubusercontent.com/microsoft/vscode/main/resources/linux"
@@ -82,19 +74,14 @@ _dlbase="https://vscode.download.prss.microsoft.com/dbazure/download/insider/${_
 
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
-		distfiles+=" ${_dlbase}/code-insider-x64-1797363439.tar.gz"
-		checksum+=" 74f67a6ee5cee567c6cb97f78dfeab78f2d11ded1d13d442746484204c9fdcd8"
+		distfiles+=" ${_dlbase}/code-insider-x64-1797486064.tar.gz"
+		checksum+=" cb2de17626e200fbefd66419e63301764a8cdbfdcaa135fae685dbd1ff7ad1a5"
 		_app_dir="VSCode-linux-x64"
 		;;
 	aarch64)
-		distfiles+=" ${_dlbase}/code-insider-arm64-1797363436.tar.gz"
-		checksum+=" a5c06eb4a4ff3a2203cb35bc36903aa4311ec37601590d2a3d6925ce299ceb9d"
+		distfiles+=" ${_dlbase}/code-insider-arm64-1797485804.tar.gz"
+		checksum+=" 7986da4390577005691afb803c1da38c52f108289b52d1d1b5ca17a9dd5a8f3b"
 		_app_dir="VSCode-linux-arm64"
-		;;
-	armv7l)
-		distfiles+=" ${_dlbase}/code-insider-armhf-1796980974.tar.gz"
-		checksum+=" ca0df1dd9dd6a6481da1541b4ef745076744d6c812e9b98108cc83a6faf5c4d8"
-		_app_dir="VSCode-linux-armhf"
 		;;
 esac
 
