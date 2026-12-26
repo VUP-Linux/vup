@@ -1,6 +1,6 @@
 # Template file for 'visual-studio-code-insiders'
 pkgname=visual-studio-code-insiders
-version=1.152.0.20261223
+version=1.152.0.20261226
 revision=1
 _commit=c8a9e84ff2ee7145a054e64601e1e08d43ac3951
 archs="x86_64 aarch64"
