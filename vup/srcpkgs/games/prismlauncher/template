@@ -1,0 +1,60 @@
+# Template file for 'prismlauncher'
+pkgname=prismlauncher
+version=12.0.0
+revision=1
+archs="x86_64 aarch64"
+create_wrksrc=yes
+depends="hicolor-icon-theme xdg-utils"
+short_desc="Custom launcher for Minecraft"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="GPL-3.0-only"
+homepage="https://prismlauncher.org"
+# Binary repackage
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+skiprdeps="/opt/prismlauncher/shared/lib/gbm/dri_gbm.so"
+
+_baseurl="https://github.com/PrismLauncher/PrismLauncher/releases/download/${version}"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		distfiles="${_baseurl}/PrismLauncher-Linux-Qt6-Portable-${version}.tar.gz"
+		checksum=2a3e849fa41c1b19721c13d8b9a4058eb883ba75bcd8986982811fbb5b4390bb
+		;;
+	aarch64)
+		distfiles="${_baseurl}/PrismLauncher-Linux-aarch64-Qt6-Portable-${version}.tar.gz"
+		checksum=df960be5d604f82c8d5a7f96f5f46d7365adfb252e2e800dcbdb767abf8bc648
+		;;
+esac
+
+do_install() {
+	vmkdir opt/prismlauncher
+	vcopy "*" opt/prismlauncher
+
+	# Do not force portable mode when installed system-wide.
+	rm -f "${DESTDIR}/opt/prismlauncher/portable.txt"
+	vsed -i "${DESTDIR}/opt/prismlauncher/PrismLauncher" \
+		-e 's/if \[ -f portable.txt \]; then/if false; then/'
+	chmod 755 "${DESTDIR}/opt/prismlauncher/PrismLauncher" \
+		"${DESTDIR}/opt/prismlauncher/bin/prismlauncher"
+
+	cat > prismlauncher.sh <<-'EOF'
+	#!/bin/sh
+	exec /opt/prismlauncher/PrismLauncher "$@"
+	EOF
+	vbin prismlauncher.sh prismlauncher
+
+	vmkdir usr/share/applications
+	vinstall share/applications/org.prismlauncher.PrismLauncher.desktop 644 \
+		usr/share/applications
+	vinstall share/icons/hicolor/256x256/apps/org.prismlauncher.PrismLauncher.png 644 \
+		usr/share/icons/hicolor/256x256/apps
+	vinstall share/icons/hicolor/scalable/apps/org.prismlauncher.PrismLauncher.svg 644 \
+		usr/share/icons/hicolor/scalable/apps
+	vinstall share/metainfo/org.prismlauncher.PrismLauncher.metainfo.xml 644 \
+		usr/share/metainfo
+	vinstall share/mime/packages/org.prismlauncher.PrismLauncher.xml 644 \
+		usr/share/mime/packages
+	vinstall share/man/man6/prismlauncher.6 644 usr/share/man/man6
+}
