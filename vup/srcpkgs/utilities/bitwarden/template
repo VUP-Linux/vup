@@ -1,0 +1,96 @@
+# Template file for 'bitwarden'
+pkgname=bitwarden
+version=2026.11.2
+revision=1
+archs="x86_64 aarch64"
+create_wrksrc=yes
+depends="
+ alsa-lib
+ at-spi2-core
+ cairo
+ dbus
+ expat
+ glib
+ gtk+3
+ libX11
+ libXcomposite
+ libXdamage
+ libXext
+ libXfixes
+ libXrandr
+ libXScrnSaver
+ libdrm
+ libnotify
+ libsecret
+ libxcb
+ libxkbcommon
+ libxkbfile
+ libxshmfence
+ libXtst
+ mesa
+ nspr
+ nss
+ pango
+ xdg-utils
+"
+short_desc="Secure and free password manager"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="GPL-3.0-only"
+homepage="https://bitwarden.com"
+# Binary repackage
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+
+_baseurl="https://github.com/bitwarden/clients/releases/download/desktop-v${version}"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		distfiles="${_baseurl}/bit-Bitwarden-${version}-amd64.deb"
+		checksum=8b74ca4a30f2e2c0def160140484bd674179e9fcaca59c4c1bd6e36d9bce814d
+		;;
+	aarch64)
+		distfiles="${_baseurl}/bit-bitwarden_${version}_arm64.tar.gz"
+		checksum=36738fb73c5f1eac126868a64c2c8ce4eca5aafcd98e8dcbfbbe55bd20f0f5f3
+		;;
+esac
+
+do_install() {
+	if [ "$XBPS_TARGET_MACHINE" = "x86_64" ]; then
+		vmkdir opt
+		vcopy opt/Bitwarden opt
+		vmkdir usr/share
+		vcopy usr/share/icons usr/share
+	else
+		vmkdir opt/Bitwarden
+		vcopy "*" opt/Bitwarden
+		for size in 16 32 64 128 256 512 1024; do
+			vinstall "resources/icons/${size}x${size}.png" 644 \
+				usr/share/icons/hicolor/${size}x${size}/apps bitwarden.png
+		done
+	fi
+	chmod 4755 "${DESTDIR}/opt/Bitwarden/chrome-sandbox"
+
+	cat > bitwarden.sh <<-'EOF'
+	#!/bin/sh
+	exec /opt/Bitwarden/bitwarden "$@"
+	EOF
+	vbin bitwarden.sh bitwarden
+
+	cat > bitwarden.desktop <<-EOF
+	[Desktop Entry]
+	Name=Bitwarden
+	Comment=A secure and free password manager for all of your devices.
+	GenericName=Password Manager
+	Exec=bitwarden %U
+	Terminal=false
+	Type=Application
+	Icon=bitwarden
+	StartupWMClass=bitwarden
+	MimeType=x-scheme-handler/bitwarden;
+	Categories=Utility;
+	EOF
+	vinstall bitwarden.desktop 644 usr/share/applications
+
+	vlicense opt/Bitwarden/LICENSE.electron.txt
+}
