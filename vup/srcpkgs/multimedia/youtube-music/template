@@ -1,0 +1,91 @@
+# Template file for 'youtube-music'
+pkgname=youtube-music
+version=3.12.1
+revision=1
+archs="x86_64 aarch64"
+create_wrksrc=yes
+depends="
+ alsa-lib
+ at-spi2-core
+ cairo
+ dbus
+ expat
+ glib
+ gtk+3
+ libX11
+ libXcomposite
+ libXdamage
+ libXext
+ libXfixes
+ libXrandr
+ libXScrnSaver
+ libayatana-appindicator
+ libdrm
+ libnotify
+ libuuid
+ libxcb
+ libxkbcommon
+ libxkbfile
+ libxshmfence
+ libXtst
+ mesa
+ nspr
+ nss
+ pango
+ xdg-utils
+"
+short_desc="YouTube Music desktop app with plugin support"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="MIT"
+homepage="https://github.com/pear-devs/pear-desktop"
+# Binary repackage
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+
+_baseurl="https://github.com/pear-devs/pear-desktop/releases/download/v${version}"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		distfiles="${_baseurl}/youtube-music_${version}_amd64.deb"
+		checksum=be08b48dd9d43c8c468e06890dc84cce2950f93d38b4b854d5ccaf0e4127b2d6
+		;;
+	aarch64)
+		distfiles="${_baseurl}/youtube-music_${version}_arm64.deb"
+		checksum=3987bad0b7c1b5aedb5f5b7965fd41cd3ea714de6ee6d6b78bd3ebe7d09f82a1
+		;;
+esac
+
+do_install() {
+	vmkdir opt
+	vcopy "opt/YouTube Music" opt
+	chmod 4755 "${DESTDIR}/opt/YouTube Music/chrome-sandbox"
+
+	vmkdir usr/share
+	vcopy usr/share/icons usr/share
+
+	cat > youtube-music.sh <<-'EOF'
+	#!/bin/sh
+	XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
+	if [ -f "$XDG_CONFIG_HOME/youtube-music-flags.conf" ]; then
+		YTM_USER_FLAGS=$(sed 's/#.*//' "$XDG_CONFIG_HOME/youtube-music-flags.conf" | tr '\n' ' ')
+	fi
+	exec "/opt/YouTube Music/youtube-music" "$@" $YTM_USER_FLAGS
+	EOF
+	vbin youtube-music.sh youtube-music
+
+	cat > com.github.th-ch.youtube-music.desktop <<-EOF
+	[Desktop Entry]
+	Name=YouTube Music
+	Comment=YouTube Music Desktop App - including custom plugins
+	Exec=youtube-music %U
+	Terminal=false
+	Type=Application
+	Icon=youtube-music
+	StartupWMClass=com.github.th-ch.youtube-music
+	Categories=AudioVideo;Audio;Player;
+	EOF
+	vinstall com.github.th-ch.youtube-music.desktop 644 usr/share/applications
+
+	vlicense "opt/YouTube Music/LICENSE.electron.txt"
+}
