@@ -1,0 +1,54 @@
+# Template file for 'discord'
+pkgname=discord
+version=1.0.177
+revision=1
+archs="x86_64"
+depends="
+ alsa-lib
+ dbus-glib
+ gtk+3
+ libXScrnSaver
+ libatomic
+ libcxx
+ libnotify
+ libXtst
+ nss
+ webrtc-audio-processing
+ xdg-utils
+"
+short_desc="Chat and VOIP application"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="custom:Proprietary"
+homepage="https://discord.com"
+distfiles="https://dl.discordapp.net/apps/linux/${version}/discord-${version}.tar.gz"
+checksum=25b8b59c2dfd1acd04282ae5bcebfe6ef3adb626126f06e5ac7f90ffbb5c6d74
+# Binary repackage
+restricted=yes
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+
+do_install() {
+	local package_location="usr/lib/$pkgname" item
+	vmkdir usr/share/pixmaps
+	vcopy discord.png usr/share/pixmaps
+	vmkdir usr/share/applications
+	vcopy discord.desktop usr/share/applications
+	vmkdir ${package_location}
+	chmod +x discord
+	for item in \
+		discord \
+		discord.png \
+		postinst.sh \
+		updater_bootstrap \
+		launcher.conf
+	do
+		vcopy "${item}" "${package_location}"
+	done
+	vmkdir usr/bin
+	ln -sfr $DESTDIR/${package_location}/discord $DESTDIR/usr/bin/discord
+}
+
+post_install() {
+	vlicense $FILESDIR/LICENSE
+}
