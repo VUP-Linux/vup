@@ -1,0 +1,98 @@
+# Template file for 'zen-browser'
+pkgname=zen-browser
+version=1.28b
+revision=1
+archs="x86_64 aarch64"
+create_wrksrc=yes
+depends="
+ alsa-lib
+ at-spi2-core
+ cairo
+ dbus
+ ffmpeg
+ fontconfig
+ freetype
+ gdk-pixbuf
+ glib
+ gtk+3
+ hicolor-icon-theme
+ libX11
+ libXcomposite
+ libXcursor
+ libXdamage
+ libXext
+ libXfixes
+ libXi
+ libXrandr
+ libXrender
+ libxcb
+ mime-types
+ nspr
+ nss
+ pango
+ pulseaudio
+ startup-notification
+"
+short_desc="Firefox-based browser focused on privacy and productivity"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="MPL-2.0"
+homepage="https://zen-browser.app"
+changelog="https://github.com/zen-browser/desktop/releases"
+# Binary repackage
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+
+_baseurl="https://github.com/zen-browser/desktop/releases/download/${version}"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		distfiles="${_baseurl}/zen.linux-x86_64.tar.xz"
+		checksum=40c8bf8ca5027dec36fdaaacf455b773d1957685e8b5c620f2f5c3e15c596da4
+		;;
+	aarch64)
+		distfiles="${_baseurl}/zen.linux-aarch64.tar.xz"
+		checksum=0282a73d9cc1d98a2caedfa7761d0925d90fa86607f414a04480a06fa124fb5c
+		;;
+esac
+
+do_install() {
+	vmkdir opt/zen-browser
+	vcopy zen/. opt/zen-browser
+
+	cat > zen-browser.sh <<-'EOF'
+	#!/bin/sh
+	exec /opt/zen-browser/zen "$@"
+	EOF
+	vbin zen-browser.sh zen-browser
+
+	cat > zen-browser.desktop <<-EOF
+	[Desktop Entry]
+	Name=Zen Browser
+	Comment=Firefox-based browser focused on privacy and productivity
+	GenericName=Web Browser
+	Exec=zen-browser %u
+	Icon=zen-browser
+	Type=Application
+	StartupNotify=true
+	StartupWMClass=zen
+	Categories=Network;WebBrowser;
+	MimeType=text/html;text/xml;application/xhtml+xml;application/vnd.mozilla.xul+xml;text/mml;x-scheme-handler/http;x-scheme-handler/https;
+	Actions=new-window;new-private-window;
+
+	[Desktop Action new-window]
+	Name=New Window
+	Exec=zen-browser --new-window
+
+	[Desktop Action new-private-window]
+	Name=New Private Window
+	Exec=zen-browser --private-window
+	EOF
+	vinstall zen-browser.desktop 644 usr/share/applications
+
+	for size in 16 32 48 64 128; do
+		vinstall "zen/browser/chrome/icons/default/default${size}.png" 644 \
+			usr/share/icons/hicolor/${size}x${size}/apps zen-browser.png
+	done
+	vinstall zen/browser/chrome/icons/default/default128.png 644 usr/share/pixmaps zen-browser.png
+}
