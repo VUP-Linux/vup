@@ -1,0 +1,93 @@
+# Template file for 'freetube'
+pkgname=freetube
+version=0.26.1
+revision=1
+archs="x86_64 aarch64"
+create_wrksrc=yes
+depends="
+ alsa-lib
+ at-spi2-core
+ cairo
+ dbus
+ expat
+ glib
+ gtk+3
+ libX11
+ libXcomposite
+ libXdamage
+ libXext
+ libXfixes
+ libXrandr
+ libXScrnSaver
+ libdrm
+ libnotify
+ libsecret
+ libuuid
+ libxcb
+ libxkbcommon
+ libxkbfile
+ libxshmfence
+ libXtst
+ mesa
+ nspr
+ nss
+ pango
+ xdg-utils
+"
+short_desc="Private YouTube client"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="AGPL-3.0-or-later"
+homepage="https://freetubeapp.io"
+# Binary repackage
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+
+_upstream_tag="v${version}-beta"
+_distver="${version}_beta"
+_baseurl="https://github.com/FreeTubeApp/FreeTube/releases/download/${_upstream_tag}"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		distfiles="${_baseurl}/freetube_${_distver}_amd64.deb"
+		checksum=43312993944414c2bb96231268b557d11c9b13d56c0899de1fe60b0cc80ce398
+		;;
+	aarch64)
+		distfiles="${_baseurl}/freetube_${_distver}_arm64.deb"
+		checksum=ce66d59e967bb4c6f7781ad34edb10b9cfa0b6fbd6f2d3cfc811457ad5fa4473
+		;;
+esac
+
+do_install() {
+	vmkdir opt
+	vcopy opt/FreeTube opt
+	chmod 4755 "${DESTDIR}/opt/FreeTube/chrome-sandbox"
+
+	cat > freetube.sh <<-'EOF'
+	#!/bin/sh
+	XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-$HOME/.config}
+	if [ -f "$XDG_CONFIG_HOME/freetube-flags.conf" ]; then
+		FREETUBE_USER_FLAGS=$(sed 's/#.*//' "$XDG_CONFIG_HOME/freetube-flags.conf" | tr '\n' ' ')
+	fi
+	exec /opt/FreeTube/freetube "$@" $FREETUBE_USER_FLAGS
+	EOF
+	vbin freetube.sh freetube
+
+	cat > freetube.desktop <<-EOF
+	[Desktop Entry]
+	Name=FreeTube
+	Comment=A private YouTube client
+	Exec=freetube %U
+	Terminal=false
+	Type=Application
+	Icon=freetube
+	StartupWMClass=FreeTube
+	MimeType=x-scheme-handler/freetube;
+	Categories=AudioVideo;Video;Player;Feed;Network;
+	EOF
+	vinstall freetube.desktop 644 usr/share/applications
+
+	vinstall usr/share/icons/hicolor/scalable/apps/freetube.svg 644 \
+		usr/share/icons/hicolor/scalable/apps
+	vlicense opt/FreeTube/LICENSE.electron.txt
+}
