@@ -1,0 +1,86 @@
+# Template file for 'opencode-desktop'
+pkgname=opencode-desktop
+version=2.7.0
+revision=1
+archs="x86_64 aarch64"
+depends="
+ alsa-lib
+ dbus
+ fontconfig
+ freetype
+ glib
+ gtk+3
+ hicolor-icon-theme
+ libX11
+ libXcomposite
+ libXcursor
+ libXdamage
+ libXext
+ libXfixes
+ libXi
+ libXrandr
+ libXrender
+ libdrm
+ libglvnd
+ libnotify
+ libsecret
+ libxcb
+ libxkbcommon
+ libxkbcommon-x11
+ libxshmfence
+ mesa
+ pulseaudio
+ vulkan-loader
+ wayland
+ xdg-utils
+"
+short_desc="Desktop application for the OpenCode AI coding agent"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="MIT"
+homepage="https://opencode.ai"
+changelog="https://github.com/anomalyco/opencode/releases"
+# Binary repackage
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+
+_baseurl="https://github.com/anomalyco/opencode/releases/download/v${version}"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		distfiles="${_baseurl}/opencode-desktop-linux-amd64.deb"
+		checksum=91dabb70d54d4887b5c7f693d7dcdf5ecae32eb41dcb1ee5bc9e5fbbcd4bfc77
+		;;
+	aarch64)
+		distfiles="${_baseurl}/opencode-desktop-linux-arm64.deb"
+		checksum=665905a35e84307d78c10a4394229742fde87798d0ad07b03d7063121d724573
+		;;
+esac
+
+do_install() {
+	vinstall usr/bin/opencode 755 usr/bin opencode-desktop
+	vmkdir usr/lib/opencode-desktop
+	vinstall usr/share/opencode/opencode-cli 755 usr/lib/opencode-desktop
+	vmkdir usr/share/opencode
+	vcopy usr/share/opencode/i18n usr/share/opencode
+	vinstall usr/share/opencode/apparmor-profile 644 usr/share/opencode
+	vinstall usr/share/opencode/opencode-cli.version 644 usr/share/opencode
+	ln -sf ../../lib/opencode-desktop/opencode-cli "${DESTDIR}/usr/share/opencode/opencode-cli"
+	vcopy usr/share/icons usr/share
+
+	vmkdir opt/OpenCode
+	ln -sf ../../usr/bin/opencode-desktop "${DESTDIR}/opt/OpenCode/ai.opencode"
+
+	local desktop
+	for desktop in usr/share/applications/*.desktop; do
+		cp "${desktop}" "${desktop##*/}"
+		vsed -i "${desktop##*/}" \
+			-e "s#^Exec=/usr/bin/opencode#Exec=/usr/bin/opencode-desktop#"
+		vinstall "${desktop##*/}" 644 usr/share/applications
+	done
+}
+
+post_install() {
+	vlicense usr/share/doc/opencode/LICENSE
+	vdoc usr/share/doc/opencode/THIRD_PARTY_NOTICES.md
+}
