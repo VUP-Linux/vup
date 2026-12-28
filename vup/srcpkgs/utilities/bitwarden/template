@@ -61,6 +61,7 @@ do_install() {
 		vcopy opt/Bitwarden opt
 		vmkdir usr/share
 		vcopy usr/share/icons usr/share
+		_license="opt/Bitwarden/LICENSE.electron.txt"
 	else
 		vmkdir opt/Bitwarden
 		vcopy "*" opt/Bitwarden
@@ -68,6 +69,7 @@ do_install() {
 			vinstall "resources/icons/${size}x${size}.png" 644 \
 				usr/share/icons/hicolor/${size}x${size}/apps bitwarden.png
 		done
+		_license="LICENSE.electron.txt"
 	fi
 	chmod 4755 "${DESTDIR}/opt/Bitwarden/chrome-sandbox"
 
@@ -92,5 +94,5 @@ do_install() {
 	EOF
 	vinstall bitwarden.desktop 644 usr/share/applications
 
-	vlicense opt/Bitwarden/LICENSE.electron.txt
+	vlicense "${_license}"
 }
