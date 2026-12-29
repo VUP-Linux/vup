@@ -1,0 +1,36 @@
+# Template file for 'opencode-cli'
+pkgname=opencode-cli
+version=2.7.0
+revision=1
+archs="x86_64 aarch64"
+create_wrksrc=yes
+short_desc="AI coding agent for the terminal"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="MIT"
+homepage="https://opencode.ai"
+changelog="https://github.com/anomalyco/opencode/releases"
+# Binary repackage
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+
+_baseurl="https://github.com/anomalyco/opencode/releases/download/v${version}"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		distfiles="${_baseurl}/opencode-linux-x64.tar.gz"
+		checksum=da3079ad0a80fa2c4c751ac5a14e1d6f7877f2529cbc417a039fe563e7171c60
+		;;
+	aarch64)
+		distfiles="${_baseurl}/opencode-linux-arm64.tar.gz"
+		checksum=15ed34ebf68256a86b808ccbd99d32e9ab654186487c06d8199acb662edb498a
+		;;
+esac
+
+do_install() {
+	vbin opencode
+}
+
+post_install() {
+	vlicense "${FILESDIR}/LICENSE"
+}
