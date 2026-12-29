@@ -1,6 +1,6 @@
 # Template file for 'obsidian'
 pkgname=obsidian
-version=1.15.1
+version=1.16.2
 revision=1
 archs="x86_64 aarch64"
 create_wrksrc=yes
@@ -49,12 +49,12 @@ _baseurl="https://github.com/obsidianmd/obsidian-releases/releases/download/v${v
 case "$XBPS_TARGET_MACHINE" in
 	x86_64)
 		distfiles="${_baseurl}/obsidian-${version}.tar.gz"
-		checksum=09074f0635ecf366307d808d0fec06c01a87a0bcc66da6d34126ceece0eb8519
+		checksum=22c9fb2747ce7c960e030087cc3d6fc2a1e4402a09fdb82ec131485a348527bd
 		_app_dir="obsidian-${version}"
 		;;
 	aarch64)
 		distfiles="${_baseurl}/obsidian-${version}-arm64.tar.gz"
-		checksum=acc219e57e2630c4936e7655126572b62167ea02c2e66f8c25c948ad072b4e70
+		checksum=d70c630c179119f6f8916e6bdd3ea419cadf2d910fe1d4f0626be74d32bae0b8
 		_app_dir="obsidian-${version}-arm64"
 		;;
 esac
