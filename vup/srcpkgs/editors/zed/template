@@ -1,6 +1,6 @@
 # Template file for 'zed'
 pkgname=zed
-version=1.29.2
+version=1.33.0
 revision=1
 archs="x86_64 aarch64"
 create_wrksrc=yes
@@ -32,11 +32,11 @@ noshlibprovides=yes
 case "${XBPS_TARGET_MACHINE}" in
 	x86_64)
 		distfiles="https://github.com/zed-industries/zed/releases/download/v${version}/zed-linux-x86_64.tar.gz"
-		checksum="3584ba728a182d0281ffd269361330d077ec9511c537432a7d9142bc76a7ffa2"
+		checksum="6faf1458d6b77315b9db8d1e5d2ce8d38bf0b0ed31b70d546abc040760da3eba"
 		;;
 	aarch64)
 		distfiles="https://github.com/zed-industries/zed/releases/download/v${version}/zed-linux-aarch64.tar.gz"
-		checksum="c835844e7bc8587eb3a55eecb0666a85505c6740004b367e764358f3bbb20f98"
+		checksum="c5070589df922cdad12f247d2da66229a79baf648961171fcf6bd4e5b463158f"
 		;;
 esac
 

@@ -31,11 +31,17 @@ commit again. Compilation failures fail the check. The bot reports the commit
 and links to the build logs and downloadable reports; PR binaries are never
 published by this workflow.
 
-Once merged, a successful release build publishes the package and updates the
-VUP index. If a build fails after merging, submit a follow-up PR fixing the
-template and bump its revision. A merged PR cannot be reopened; merging the fix
-starts a new release build. Compilation failures block publishing for that run;
-build reports and logs remain available for diagnosis.
+You can merge multiple PRs back to back. Each push to `main` builds its own
+packages in parallel with other pushes. Once all its builds pass, the run waits
+for earlier **Build and Release** runs to finish. One run at a time updates the
+rolling releases, deploys the Pages index, and triggers the website sync.
+Within that run, different categories and architectures still publish in parallel.
+
+Failed or cancelled builds release their place in the queue. Check the build
+reports and logs, then fix a broken template in a follow-up PR and bump its
+revision. If you need to retry publication after `main` has advanced, dispatch
+**Build and Release** on current `main`. Retrying an older commit is blocked to
+prevent it from overwriting newer packages or the index.
 
 ## Template Notes
 

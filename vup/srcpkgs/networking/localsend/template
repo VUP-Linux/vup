@@ -1,0 +1,62 @@
+# Template file for 'localsend'
+pkgname=localsend
+version=1.19.1
+revision=1
+archs="x86_64 aarch64"
+create_wrksrc=yes
+hostmakedepends="tar"
+depends="gtk+3 libayatana-appindicator libepoxy libdbusmenu-glib xdg-utils xdg-user-dirs"
+short_desc="Open-source cross-platform alternative to AirDrop"
+maintainer="HaydarReiss31 <tbulbul88@duck.com>"
+license="Apache-2.0"
+homepage="https://localsend.org"
+# Binary repackage
+nopie=yes
+nostrip=yes
+noshlibprovides=yes
+skiprdeps="/opt/localsend_app/lib/libdartjni.so"
+
+_baseurl="https://github.com/localsend/localsend/releases/download/v${version}"
+
+case "$XBPS_TARGET_MACHINE" in
+	x86_64)
+		distfiles="${_baseurl}/LocalSend-${version}-linux-x86-64.deb"
+		checksum=18b5973b332144b75470f1a28d51321da33ba698e286211226fe5278a0181ef8
+		;;
+	aarch64)
+		distfiles="${_baseurl}/LocalSend-${version}-linux-arm-64.deb"
+		checksum=de0d03fa5d00d2769009cb9f5457e25bb5268b4ba721cb55327ba965184d6095
+		;;
+esac
+
+do_install() {
+	vmkdir opt
+	vcopy opt/localsend_app opt
+
+	cat > localsend.sh <<-'EOS'
+	#!/bin/sh
+	exec /opt/localsend_app/localsend_app "$@"
+	EOS
+	vbin localsend.sh localsend
+
+	cat > localsend.desktop <<-EOS
+	[Desktop Entry]
+	Type=Application
+	Name=LocalSend
+	Comment=Share files and messages with nearby devices
+	Exec=localsend %U
+	Icon=localsend
+	Terminal=false
+	Categories=GTK;FileTransfer;Utility;
+	Keywords=Sharing;LAN;Files;
+	StartupNotify=true
+	StartupWMClass=org.localsend.localsend_app
+	EOS
+	vinstall localsend.desktop 644 usr/share/applications
+
+	_imgdir=opt/localsend_app/data/flutter_assets/assets/img
+	vinstall "${_imgdir}/logo-32.png" 644 usr/share/icons/hicolor/32x32/apps localsend.png
+	vinstall "${_imgdir}/logo-128.png" 644 usr/share/icons/hicolor/128x128/apps localsend.png
+	vinstall "${_imgdir}/logo-256.png" 644 usr/share/icons/hicolor/256x256/apps localsend.png
+	vinstall "${_imgdir}/logo-512.png" 644 usr/share/icons/hicolor/512x512/apps localsend.png
+}
