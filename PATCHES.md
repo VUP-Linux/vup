@@ -8,6 +8,21 @@ This document tracks modifications made to the upstream void-packages (xbps-src)
 void-linux/void-packages commit `77bf0c2844dfdcd425eb56387e7b90f6206a294d`
 on 2026-07-27. The VUP-specific changes documented below were then reapplied.
 
+## common/shlibs - VUP shlibs during builds
+
+**File:** `vup/common/shlibs`
+
+`vup/common/shlibs` was refreshed from void-linux/void-packages commit
+`db8e613b3d9e6792288eadb771a38de740f16153` on 2026-12-29 and extended with
+the Hyprland ecosystem SONAMEs (`aquamarine`, `hyprcursor`, `hyprgraphics`,
+`hyprlang`, `hyprutils`, `hyprwire`).
+
+`pr-check.yml` and `build.yml` copy this file over `void-packages/common/shlibs`
+during xbps-src setup, so package builds use VUP's shlib mapping instead of the
+upstream snapshot. Upstream `common/shlibs` tracks Void's current packages and
+can fall behind VUP's new library packages; keeping this file synced with
+upstream plus VUP's additions avoids SONAME bump / unknown shlib failures.
+
 ## common.sh - Category-aware template resolution
 
 **File:** `vup/common/xbps-src/shutils/common.sh`
